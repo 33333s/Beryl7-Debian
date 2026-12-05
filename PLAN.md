@@ -1,5 +1,18 @@
 # GL-MT3600BE → Debian 13 (6.12 LTS) + LXC OpenWrt 25.12 计划
 
+## ✅ 2026-12-05 更新 9：开源到 GitHub，修掉共用的 SSH 主机密钥
+
+- 仓库：https://github.com/33333s/Beryl7-Debian（public，MIT；补丁沿用被改代码的许可证，见 `LICENSE`），中英文 README（`README.md` / `README_zh.md`），实机截图在 `docs/screenshots/`
+  - 截图做法：在路由器上用自检同款脚本抓各页 API 数据（抓时正在跑下载），在电脑上脱敏（Wi-Fi 密码、SSID、MAC、IPv6、公网 IP），再用本地只读 mock + 原版前端在 headless Chrome 里渲染，全程没有在浏览器里输入密码
+  - 不进仓库（`.gitignore`）：`backup/`（Factory 含校准数据和 MAC）、`out/`、自己的 SSH 公钥 `build/overlay/root/.ssh/authorized_keys`、第三方 docx/ipk
+- Release `v2026.12.05`：公开镜像（不含 SSH 公钥，由 `~/mt3600be/build-public.sh` 打包，产物在编译机 `out/release/`）+ 救砖用的 OpenWrt squashfs
+- **修复：所有设备共用同一套 SSH 主机密钥和 D-Bus machine-id**（都是 10 月建 rootfs 时生成后打进镜像的）。Debian 的 `sshd-keygen.service` 只在 first boot 运行，而空的 machine-id 不算 first boot，所以从没重新生成过
+  - `assemble.sh` 删掉 `etc/ssh/ssh_host_*`，`var/lib/dbus/machine-id` 改成指向 `/etc/machine-id` 的软链接
+  - overlay 加 `sshd-keygen.service.d/10-every-boot.conf`，清掉 ConditionFirstBoot，每次开机跑 `ssh-keygen -A`（只补缺的）
+  - 刷机实测：开机生成新的主机密钥和 machine-id，重启后不变；恢复原配置后自检 263/263
+- `assemble.sh`：没有 `authorized_keys` 时照常打包（镜像里不能 SSH 登录，用 WebUI 终端）
+- 当前私有刷机包（带自己的公钥）：`out/debian13-mt3600be-sysupgrade.bin`，sha256 `5f69534c…3dfc79`，设备上正在跑
+
 ## ✅ 2026-12-05 更新 8：Wi-Fi 硬件卸载（MT7987 WED v3.1）已移植，默认开启
 
 - 没有反编译原厂固件。移植的是 MediaTek SDK 代码的公开移植版 openwrt/openwrt PR #26802（在 GL-VB7200BE/VB3600BE 上测过）：
