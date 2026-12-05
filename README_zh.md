@@ -113,4 +113,4 @@ U-Boot（原厂）──> FIT「kernel」卷：OpenWrt v25.12.6 Linux 6.12.112�
 
 ## 许可证
 
-本仓库的原创部分为 MIT；补丁沿用被修改代码的许可证（内核部分为 GPL-2.0），详见 `LICENSE`。
+本仓库的原创部分为 MIT；补丁沿用被修改代码的许可证（内核部分为 GPL-2.0），详见 [`LICENSE`](LICENSE) 和 [`NOTICE.md`](NOTICE.md)。

@@ -113,4 +113,4 @@ The scripts assume the work directory `/home/y/mt3600be` on an x86-64 Ubuntu bui
 
 ## License
 
-MIT for the original work in this repository; patches carry the license of the code they modify (GPL-2.0 for the kernel, see `LICENSE` for details).
+MIT for the original work in this repository; patches carry the license of the code they modify (GPL-2.0 for the kernel); see [`LICENSE`](LICENSE) and [`NOTICE.md`](NOTICE.md).
