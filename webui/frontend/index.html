@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MT3600BE</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <!-- Login -->
+  <div id="login-overlay" class="login-overlay hidden">
+    <div class="login-card">
+      <div class="login-head">
+        <svg class="ic ic-lg"><use href="/icons/sprite.svg#ic-server"></use></svg>
+        <h1>MT3600BE</h1>
+      </div>
+      <form id="login-form">
+        <div class="field">
+          <label for="login-user">用户名</label>
+          <input type="text" id="login-user" value="root" autocomplete="username" required />
+        </div>
+        <div class="field">
+          <label for="login-pass">密码</label>
+          <input type="password" id="login-pass" autocomplete="current-password" required />
+        </div>
+        <div id="login-error" class="form-error"></div>
+        <button type="submit" class="btn btn-primary full-width">
+          <svg class="ic"><use href="/icons/sprite.svg#ic-lock"></use></svg>
+          <span>登录</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- App Shell -->
+  <div id="app" class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">
+          <svg class="ic"><use href="/icons/sprite.svg#ic-server"></use></svg>
+        </div>
+        <span class="brand-name">MT3600BE</span>
+      </div>
+
+      <nav class="nav-list" id="nav-list">
+        <button class="nav-item active" data-tab="dashboard">
+          <svg class="ic"><use href="/icons/sprite.svg#ic-layout-dashboard"></use></svg><span>总览</span>
+        </button>
+        <button class="nav-item" data-tab="accel">
+          <svg class="ic"><use href="/icons/sprite.svg#ic-zap"></use></svg><span>硬件加速</span>
+        </button>
+        <button class="nav-item" data-tab="cpu">
+          <svg class="ic"><use href="/icons/sprite.svg#ic-cpu"></use></svg><span>CPU / 风扇</span>
+        </button>
+        <button class="nav-item" data-tab="wifi">
+          <svg class="ic"><use href="/icons/sprite.svg#ic-radio"></use></svg><span>无线</span>
+        </button>
+        <button class="nav-item" data-tab="ports">
+          <svg class="ic"><use href="/icons/sprite.svg#ic-ethernet-port"></use></svg><span>端口</span>
+        </button>
+        <button class="nav-item" data-tab="storage">
+          <svg class="ic"><use href="/icons/sprite.svg#ic-hard-drive"></use></svg><span>存储</span>
+        </button>
+        <button class="nav-item" data-tab="network">
+          <svg class="ic"><use href="/icons/sprite.svg#ic-globe"></use></svg><span>网络</span>
+        </button>
+        <button class="nav-item" data-tab="services">
+          <svg class="ic"><use href="/icons/sprite.svg#ic-lock"></use></svg><span>VPN / 服务</span>
+        </button>
+        <button class="nav-item" data-tab="firewall">
+          <svg class="ic"><use href="/icons/sprite.svg#ic-shield"></use></svg><span>防火墙</span>
+        </button>
+        <button class="nav-item" data-tab="shell">
+          <svg class="ic"><use href="/icons/sprite.svg#ic-terminal"></use></svg><span>终端</span>
+        </button>
+        <button class="nav-item" data-tab="system">
+          <svg class="ic"><use href="/icons/sprite.svg#ic-settings"></use></svg><span>系统</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="btn-theme" class="btn btn-ghost btn-sm" title="切换深浅主题">
+          <svg class="ic" id="theme-icon"><use href="/icons/sprite.svg#ic-moon"></use></svg>
+          <span id="theme-label">深色</span>
+        </button>
+        <button id="btn-logout" class="btn btn-ghost btn-sm" title="退出">
+          <svg class="ic"><use href="/icons/sprite.svg#ic-log-out"></use></svg>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btn-menu" class="btn btn-ghost btn-sm mobile-only">
+            <svg class="ic"><use href="/icons/sprite.svg#ic-menu"></use></svg>
+          </button>
+          <h2 id="page-title">总览</h2>
+        </div>
+        <div class="topbar-right">
+          <span class="stat-chip" id="top-uptime">--</span>
+          <span class="stat-chip" id="top-temp">--°C</span>
+          <span class="stat-chip" id="top-fan">风扇 --</span>
+          <span class="stat-chip chip-accent" id="top-wan">WAN --</span>
+        </div>
+      </header>
+
+      <div id="content" class="content">
+        <!-- ================= DASHBOARD ================= -->
+        <section id="tab-dashboard" class="tab-pane active">
+          <div class="kpi-grid">
+            <div class="card kpi-card">
+              <div class="kpi-head"><span class="kpi-label">CPU</span><svg class="ic ic-muted"><use href="/icons/sprite.svg#ic-cpu"></use></svg></div>
+              <div class="kpi-val" id="kpi-cpu">--%</div>
+              <div class="meter"><div class="meter-fill fill-primary" id="bar-cpu"></div></div>
+              <div class="kpi-meta" id="kpi-cpu-sub">--</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-head"><span class="kpi-label">内存</span><svg class="ic ic-muted"><use href="/icons/sprite.svg#ic-database"></use></svg></div>
+              <div class="kpi-val" id="kpi-mem">--%</div>
+              <div class="meter"><div class="meter-fill fill-kraft" id="bar-mem"></div></div>
+              <div class="kpi-meta" id="kpi-mem-sub">--</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-head"><span class="kpi-label">连接数</span><svg class="ic ic-muted"><use href="/icons/sprite.svg#ic-activity"></use></svg></div>
+              <div class="kpi-val" id="kpi-ct">--</div>
+              <div class="meter"><div class="meter-fill fill-ok" id="bar-ct"></div></div>
+              <div class="kpi-meta" id="kpi-ct-sub">--</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-head"><span class="kpi-label">温度</span><svg class="ic ic-muted"><use href="/icons/sprite.svg#ic-thermometer"></use></svg></div>
+              <div class="kpi-val" id="kpi-temp">--°C</div>
+              <div class="meter"><div class="meter-fill fill-warn" id="bar-temp"></div></div>
+              <div class="kpi-meta" id="kpi-temp-sub">--</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3>端口与射频</h3></div>
+            <div class="port-panel" id="dash-ports"></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3>吞吐量 (Mbps)</h3>
+                <div class="legend">
+                  <span><i class="sw sw-1"></i>WAN RX</span>
+                  <span><i class="sw sw-2"></i>WAN TX</span>
+                  <span><i class="sw sw-3"></i>LAN RX</span>
+                </div>
+              </div>
+              <canvas id="chart-net" class="chart-canvas" height="175"></canvas>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3>CPU / 温度 / 内存</h3>
+                <div class="legend">
+                  <span><i class="sw sw-1"></i>CPU %</span>
+                  <span><i class="sw sw-3"></i>°C</span>
+                  <span><i class="sw sw-2"></i>RAM %</span>
+                </div>
+              </div>
+              <canvas id="chart-cpu" class="chart-canvas" height="175"></canvas>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="card"><div class="card-header"><h3>核心负载</h3></div><div id="dash-cores" class="stack-sm"></div></div>
+            <div class="card"><div class="card-header"><h3>温度传感器</h3></div><div id="dash-thermals" class="stack-sm"></div></div>
+            <div class="card"><div class="card-header"><h3>设备状态</h3></div><div id="dash-sys-summary" class="kv-list"></div></div>
+          </div>
+        </section>
+
+        <!-- ================= HARDWARE ACCELERATION ================= -->
+        <section id="tab-accel" class="tab-pane">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h3>PPE 流卸载</h3><span class="badge" id="accel-mode-badge">--</span></div>
+              <div class="field">
+                <label>模式</label>
+                <select id="accel-offload-mode">
+                  <option value="hw">PPE 硬件卸载 (flags offload)</option>
+                  <option value="sw">软件 Flowtable</option>
+                  <option value="off">关闭</option>
+                </select>
+              </div>
+              <div class="field"><label>卸载接口</label>
+                <label class="switch-row mb-12"><input type="checkbox" id="accel-auto" /> 自动：所有网口、Wi-Fi、USB 网卡（插拔后自动加入）</label>
+                <div class="check-group" id="accel-dev-checks"></div>
+              </div>
+              <div class="muted mb-12">有线口和开启 WED 的 Wi-Fi 由 PPE 硬件转发；USB 网卡等硬件不支持的接口自动走软件快速通道。<span id="accel-live-note"></span></div>
+              <div class="btn-row">
+                <button class="btn btn-primary" id="btn-accel-save">应用</button>
+                <label class="switch-row"><input type="checkbox" id="accel-irq-balance" /> 中断分散到 4 核</label>
+              </div>
+              <div class="mt-12">
+                <label class="switch-row"><input type="checkbox" id="accel-wifi-wed" /> Wi-Fi 硬件加速 (WED)：Wi-Fi 与网口之间的流量由 PPE 直接送进无线 DMA，不经过 CPU</label>
+                <div class="muted" id="accel-wed-note"></div>
+              </div>
+              <pre class="code-box mt-12" id="accel-flowtable-box">--</pre>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h3>内核转发</h3></div>
+              <div class="check-group mb-12">
+                <label class="switch-row"><input type="checkbox" id="sys-ip-fwd" /> IPv4 转发</label>
+                <label class="switch-row"><input type="checkbox" id="sys-ip6-fwd" /> IPv6 转发</label>
+                <label class="switch-row"><input type="checkbox" id="sys-ct-liberal" /> TCP Liberal</label>
+              </div>
+              <div class="form-grid-2">
+                <div class="field"><label>拥塞控制</label><select id="sys-tcp-cc"><option value="bbr">bbr</option><option value="cubic">cubic</option><option value="reno">reno</option></select></div>
+                <div class="field"><label>队列调度</label><select id="sys-qdisc"><option value="fq">fq</option><option value="fq_codel">fq_codel</option><option value="cake">cake</option><option value="pfifo_fast">pfifo_fast</option></select></div>
+              </div>
+              <div class="muted mb-12">拥塞控制只影响路由器自己收发的 TCP（WebUI、本机下载、代理等），局域网设备经路由器转发的流量用的是设备自己的算法。</div>
+              <div class="field"><label>nf_conntrack_max</label><input type="number" id="sys-ct-max" min="4096" max="524288" step="4096" /></div>
+              <button class="btn btn-primary" id="btn-accel-save-sysctl">保存</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h3>PPE 表项 (FOE)</h3></div>
+              <div class="table-wrap"><table class="table" id="accel-ppe-tbl"></table></div>
+              <div class="card-header mt-16"><h3>中断</h3></div>
+              <div class="table-wrap"><table class="table" id="accel-irq-tbl"></table></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>网卡卸载 (ethtool)</h3></div>
+              <div id="accel-nic-offloads"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>DebugFS (ppe / wed0)</h3>
+              <button class="btn btn-ghost btn-sm" id="btn-accel-refresh"><svg class="ic"><use href="/icons/sprite.svg#ic-refresh-cw"></use></svg><span>刷新</span></button>
+            </div>
+            <pre class="code-box" id="accel-raw-debugfs">--</pre>
+          </div>
+        </section>
+
+        <!-- ================= CPU / FAN / LED ================= -->
+        <section id="tab-cpu" class="tab-pane">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h3>CPU 调频</h3><span class="badge badge-primary" id="cpu-cur-badge">--</span></div>
+              <div class="btn-row mb-12">
+                <button class="btn btn-primary" data-cpu-preset="performance"><svg class="ic"><use href="/icons/sprite.svg#ic-gauge"></use></svg><span>性能 2.0G</span></button>
+                <button class="btn btn-secondary" data-cpu-preset="balanced"><svg class="ic"><use href="/icons/sprite.svg#ic-sliders-horizontal"></use></svg><span>均衡</span></button>
+                <button class="btn btn-ghost" data-cpu-preset="powersave"><span>节能 ≤1.3G</span></button>
+              </div>
+              <div class="form-grid-3">
+                <div class="field"><label>Governor</label><select id="cpu-gov"></select></div>
+                <div class="field"><label>最小频率</label><select id="cpu-min-freq"></select></div>
+                <div class="field"><label>最大频率</label><select id="cpu-max-freq"></select></div>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary" id="btn-cpu-apply">应用</button>
+                <button class="btn btn-secondary" id="btn-cpu-rps-on">开启 RPS</button>
+                <button class="btn btn-ghost" id="btn-cpu-rps-off">关闭 RPS</button>
+              </div>
+              <div class="card-header mt-16"><h3>频率驻留</h3></div>
+              <div id="cpu-time-in-state" class="stack-sm"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h3>风扇</h3><span class="badge badge-ok" id="fan-rpm-badge">-- RPM</span></div>
+              <div class="form-grid-2">
+                <div class="field">
+                  <label>模式</label>
+                  <select id="fan-mode">
+                    <option value="auto">自动（温控）</option>
+                    <option value="full">全速</option>
+                    <option value="manual">手动 PWM</option>
+                  </select>
+                </div>
+                <div class="field"><label>PWM <span id="fan-pwm-val">--</span>/255</label><input type="range" id="fan-pwm" min="0" max="255" step="1" /></div>
+              </div>
+              <button class="btn btn-primary" id="btn-fan-apply">应用</button>
+              <div id="fan-info" class="kv-list mt-12"></div>
+              <div class="card-header mt-16"><h3>温控触发点 (thermal_zone0)</h3></div>
+              <div class="table-wrap"><table class="table" id="fan-trips-tbl"></table></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card"><div class="card-header"><h3>核心开关</h3></div><div id="cpu-core-controls" class="stack-sm"></div></div>
+            <div class="card"><div class="card-header"><h3>LED</h3></div><div id="led-controls" class="stack-sm"></div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>侧面拨钮 / Reset 键</h3><span class="badge" id="btn-switch-badge">--</span></div>
+            <div class="grid-2">
+              <div>
+                <div class="form-grid-2">
+                  <div class="field"><label>拨钮动作</label>
+                    <select id="btn-switch-action">
+                      <option value="none">无（仅显示状态）</option>
+                      <option value="wifi_off">拨到另一侧：关闭所有 Wi-Fi</option>
+                      <option value="led_off">拨到另一侧：关闭指示灯</option>
+                    </select></div>
+                  <div class="field"><label>Reset 键</label>
+                    <select id="btn-reset-action">
+                      <option value="network">长按 5 秒松开：恢复网络与登录密码并重启</option>
+                      <option value="none">不做任何事</option>
+                    </select></div>
+                </div>
+                <label class="switch-row mb-12"><input type="checkbox" id="btn-switch-invert" /> 反向（以另一侧为「拨到另一侧」）</label>
+                <button class="btn btn-primary" id="btn-buttons-save">保存</button>
+              </div>
+              <div>
+                <div id="buttons-info" class="kv-list"></div>
+                <div class="muted mt-12">Reset 恢复内容：LAN 192.168.26.1/24 + DHCP、WebUI 登录 root/debian、防火墙默认规则，然后重启；Wi-Fi 等其他设置保留。按住超过 5 秒时指示灯快闪，此时松开即执行。</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= WI-FI ================= -->
+        <section id="tab-wifi" class="tab-pane">
+          <div class="kpi-grid" id="wifi-kpis"></div>
+          <div class="card">
+            <div class="card-header"><h3>无线接入点 (AP)</h3><span class="badge" id="wifi-apply-badge">--</span></div>
+            <div class="grid-2" id="wifi-ap-forms"></div>
+            <div class="muted mt-12" id="wifi-ap-note">两个频段都桥接到 LAN（br-lan），和网口共用 DHCP。Wi-Fi 7（802.11be）由 hostapd 2.12.1 提供；要让 Wi-Fi 7 终端用上 EHT，请选 WPA3 或 WPA2/WPA3 混合加密。老设备连不上时可把该频段改成 Wi-Fi 6。5 GHz 最高 160 MHz（320 MHz 只有 6 GHz 才有，本机没有 6 GHz）。5 GHz 的 52-144 信道是雷达信道，启动前要先监听 60 秒。</div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>已连接终端</h3><span class="badge badge-primary" id="wifi-clients-badge">0</span></div>
+            <div class="table-wrap"><table class="table" id="wifi-clients-tbl"></table></div>
+          </div>
+          <div class="card" id="card-wifi-adv">
+            <div class="card-header"><h3>无线高级</h3><span class="badge" id="wifi-adv-badge">--</span></div>
+            <div class="grid-2">
+              <div>
+                <label class="switch-row mb-12"><input type="checkbox" id="wa-isolate" /> 终端隔离：无线设备之间不能互访（跨 2.4G / 5G 也隔离，仍可上网和访问有线设备）</label>
+                <div class="field"><label>MAC 过滤（主网络和访客网络都生效）</label><select id="wa-mf-mode"><option value="off">关闭</option><option value="deny">黑名单：列表中的设备不能连接</option><option value="allow">白名单：只有列表中的设备能连接</option></select></div>
+                <div class="table-wrap"><table class="table" id="wa-mf-tbl"></table></div>
+                <div class="form-grid-3 mt-12">
+                  <div class="field"><label>MAC</label><input id="wa-mf-mac" placeholder="aa:bb:cc:dd:ee:ff" /></div>
+                  <div class="field"><label>备注</label><input id="wa-mf-name" maxlength="40" /></div>
+                  <div class="field"><label>&nbsp;</label><button class="btn btn-secondary" id="btn-wa-mf-add">加入列表</button></div>
+                </div>
+              </div>
+              <div>
+                <label class="switch-row mb-12"><input type="checkbox" id="wa-sc-en" /> 定时关闭 Wi-Fi（只关 AP，无线上网 STA 不受影响）</label>
+                <div class="form-grid-2">
+                  <div class="field"><label>关闭时间</label><input id="wa-sc-off" type="time" /></div>
+                  <div class="field"><label>开启时间（早于关闭时间 = 次日）</label><input id="wa-sc-on" type="time" /></div>
+                </div>
+                <div class="check-group mb-12" id="wa-sc-days"></div>
+                <div class="muted">勾选的是「开始关闭」的那一天。</div>
+              </div>
+            </div>
+            <div class="btn-row mt-12"><button class="btn btn-primary" id="btn-wa-save">保存并应用</button></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>无线上网 / 中继 (STA)</h3><span class="badge" id="wifi-sta-badge">--</span></div>
+            <div class="grid-2">
+              <div>
+                <label class="switch-row mb-12"><input type="checkbox" id="sta-enabled" /> 启用：连接上级 Wi-Fi 作为 WAN（和网口 WAN 同时可用，网口优先）</label>
+                <div class="form-grid-2">
+                  <div class="field"><label>上级 SSID</label><input id="sta-ssid" maxlength="32" placeholder="点「扫描」选择或手动输入" /></div>
+                  <div class="field"><label>加密</label><select id="sta-enc"><option value="auto">WPA2/WPA3（自动）</option><option value="none">无加密</option></select></div>
+                  <div class="field"><label>密码</label><input id="sta-key" type="password" maxlength="63" autocomplete="new-password" /></div>
+                  <div class="field"><label>频段</label><select id="sta-band"><option value="5g">5 GHz</option><option value="2g">2.4 GHz</option></select></div>
+                </div>
+                <div class="btn-row">
+                  <button class="btn btn-primary" id="btn-sta-save">保存并连接</button>
+                  <button class="btn btn-secondary" id="btn-sta-scan">扫描</button>
+                  <button class="btn btn-ghost" id="btn-sta-showkey">显示密码</button>
+                </div>
+                <div class="muted mt-12">同一频段只能用一个信道：连上后，该频段的 AP 会自动切到上级的信道。断线时每 3 分钟自动重连一次（重连期间该频段 AP 会短暂中断）。</div>
+              </div>
+              <div id="sta-info" class="kv-list"></div>
+            </div>
+            <div class="table-wrap mt-12 hidden" id="sta-scan-wrap"><table class="table" id="sta-scan-tbl"></table></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>访客网络</h3><span class="badge" id="guest-badge">--</span></div>
+            <div class="grid-2">
+              <div>
+                <label class="switch-row mb-12"><input type="checkbox" id="guest-en" /> 启用访客 Wi-Fi（独立网段，只能上网，不能访问路由器和局域网设备，访客之间也互相隔离）</label>
+                <div class="form-grid-2">
+                  <div class="field"><label>SSID</label><input id="guest-ssid" maxlength="32" /></div>
+                  <div class="field"><label>加密</label><select id="guest-enc"><option value="sae-mixed">WPA2/WPA3 混合（推荐）</option><option value="psk2">WPA2-PSK</option><option value="sae">WPA3-SAE</option><option value="none">无加密</option></select></div>
+                  <div class="field"><label>密码（8-63 位）</label><input id="guest-key" type="password" maxlength="63" autocomplete="new-password" /></div>
+                  <div class="field"><label>网段</label><input id="guest-addr" placeholder="192.168.27.1/24" /></div>
+                </div>
+                <div class="check-group mb-12"><label class="switch-row"><input type="checkbox" id="guest-2g" /> 2.4 GHz</label><label class="switch-row"><input type="checkbox" id="guest-5g" /> 5 GHz</label></div>
+                <div class="btn-row"><button class="btn btn-primary" id="btn-guest-save">保存并应用</button><button class="btn btn-ghost" id="btn-guest-showkey">显示密码</button></div>
+              </div>
+              <div><div id="guest-info" class="kv-list"></div><div class="muted mt-12">访客 Wi-Fi 跑在所选频段的主 AP 上，需要先启用该频段的 AP。</div></div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h3>频段</h3></div>
+              <div class="table-wrap"><table class="table" id="wifi-bands-tbl"></table></div>
+              <div class="card-header mt-16"><h3>接口</h3></div>
+              <div class="table-wrap"><table class="table" id="wifi-ifaces-tbl"></table></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>驱动 / 监管域</h3><span class="badge badge-primary" id="wifi-country-badge">--</span></div>
+              <div id="wifi-driver-info" class="kv-list mb-12"></div>
+              <div class="btn-row mb-12">
+                <button class="btn btn-secondary hidden" id="btn-wifi-enable">重新启用 Wi-Fi 驱动</button>
+              </div>
+              <div class="form-grid-3 mb-12">
+                <input id="wifi-country" placeholder="国家码 如 CN / HK / US" maxlength="2" />
+                <button class="btn btn-primary" id="btn-wifi-country">应用并保存</button>
+              </div>
+              <pre class="code-box" id="wifi-reg-box">--</pre>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>芯片与固件</h3></div>
+            <pre class="code-box" id="wifi-fw-box">--</pre>
+          </div>
+        </section>
+
+        <!-- ================= PORTS ================= -->
+        <section id="tab-ports" class="tab-pane">
+          <div class="card">
+            <div class="card-header"><h3>以太网口</h3></div>
+            <div class="table-wrap"><table class="table" id="ports-tbl"></table></div>
+          </div>
+          <div class="grid-2" id="ports-detail"></div>
+        </section>
+
+        <!-- ================= STORAGE ================= -->
+        <section id="tab-storage" class="tab-pane">
+          <div class="kpi-grid" id="storage-kpis"></div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h3>UBI 卷</h3></div>
+              <div class="table-wrap"><table class="table" id="ubi-vol-tbl"></table></div>
+              <div class="card-header mt-16"><h3>MTD 分区</h3></div>
+              <div class="table-wrap"><table class="table" id="mtd-tbl"></table></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>挂载</h3></div>
+              <div id="mounts-list" class="stack-sm"></div>
+              <div class="card-header mt-16"><h3>闪存</h3></div>
+              <pre class="code-box" id="flash-box">--</pre>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>USB 存储</h3></div>
+            <div class="table-wrap"><table class="table" id="usb-tbl"></table></div>
+          </div>
+        </section>
+
+        <!-- ================= NETWORK ================= -->
+        <section id="tab-network" class="tab-pane">
+          <div class="kpi-grid" id="net-kpis"></div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h3>WAN</h3><span class="badge" id="net-wan-badge">--</span></div>
+              <div class="form-grid-2">
+                <div class="field"><label>WAN 口</label>
+                  <select id="net-wan-port">
+                    <option value="eth0">eth0（默认）</option>
+                    <option value="eth1">eth1（和 LAN 口互换）</option>
+                    <option value="none">无：两个网口都做 LAN（靠无线中继上网）</option>
+                  </select></div>
+                <div class="field"><label>上网方式</label>
+                  <select id="net-wan-proto">
+                    <option value="dhcp">DHCP 自动获取</option>
+                    <option value="static">静态 IP</option>
+                    <option value="pppoe">PPPoE 拨号</option>
+                  </select></div>
+              </div>
+              <div id="net-wan-static" class="form-grid-3 hidden">
+                <div class="field"><label>IP / 掩码</label><input id="net-wan-addr" placeholder="192.168.1.2/24" /></div>
+                <div class="field"><label>网关</label><input id="net-wan-gw" placeholder="192.168.1.1" /></div>
+                <div class="field"><label>DNS（可选）</label><input id="net-wan-dns" placeholder="223.5.5.5" /></div>
+              </div>
+              <div id="net-wan-pppoe" class="form-grid-3 hidden">
+                <div class="field"><label>宽带账号</label><input id="net-wan-user" autocomplete="off" /></div>
+                <div class="field"><label>宽带密码</label><input id="net-wan-pass" type="password" autocomplete="new-password" /></div>
+                <div class="field"><label>服务名（一般留空）</label><input id="net-wan-svc" /></div>
+              </div>
+              <div class="form-grid-3">
+                <div class="field"><label>VLAN ID（0 = 不打标签）</label><input type="number" id="net-wan-vlan" min="0" max="4094" /></div>
+                <div class="field"><label>MTU（0 = 默认）</label><input type="number" id="net-wan-mtu" min="0" max="1500" /></div>
+                <div class="field"><label>克隆 MAC（留空 = 原厂）</label><input id="net-wan-mac" placeholder="aa:bb:cc:dd:ee:ff" /></div>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary" id="btn-net-save-wan">保存上网设置</button>
+                <button class="btn btn-secondary" id="btn-net-save-ports">切换 WAN 口</button>
+              </div>
+              <div id="net-wan-info" class="kv-list mt-12"></div>
+              <pre class="code-box mt-12 hidden" id="net-pppoe-log"></pre>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h3>LAN</h3><span class="badge badge-primary" id="net-lan-badge">br-lan</span></div>
+              <div class="form-grid-2">
+                <div class="field"><label>IP / 掩码</label><input id="net-lan-addr" placeholder="192.168.26.1/24" /></div>
+                <div class="field"><label>下发 DNS（留空 = 本机）</label><input id="net-lan-dns" placeholder="192.168.26.1" /></div>
+                <div class="field"><label>地址池起始偏移</label><input type="number" id="net-lan-offset" value="100" /></div>
+                <div class="field"><label>地址池大小</label><input type="number" id="net-lan-size" value="150" /></div>
+                <div class="field"><label>租期（小时）</label><input type="number" id="net-lan-lease" value="12" min="1" max="168" /></div>
+                <div class="field"><label>&nbsp;</label><label class="switch-row"><input type="checkbox" id="net-lan-dhcp" /> DHCP 服务</label></div>
+              </div>
+              <button class="btn btn-primary" id="btn-net-save-lan">保存 LAN</button>
+
+              <div class="card-header mt-16"><h3>IPv6</h3><span class="badge" id="net-v6-badge">--</span></div>
+              <div class="form-grid-2">
+                <div class="field"><label>&nbsp;</label><label class="switch-row"><input type="checkbox" id="net-v6-en" /> 启用 IPv6（WAN 自动获取，前缀分配给 LAN / 访客网络）</label></div>
+                <div class="field"><label>向上级请求的前缀长度</label>
+                  <select id="net-v6-pd"><option>48</option><option>52</option><option>56</option><option selected>60</option><option>62</option><option>63</option><option>64</option></select></div>
+              </div>
+              <button class="btn btn-secondary" id="btn-net-save-v6">保存 IPv6</button>
+              <div id="net-v6-info" class="kv-list mt-12"></div>
+              <div class="muted mt-12">局域网 IPv6 需要上级通过 DHCPv6 下发前缀（光猫桥接 + PPPoE 一般都有）；如果上级只是另一台家用路由器，通常拿不到前缀，这时只有路由器本身有 IPv6。</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3>终端设备</h3><span class="badge badge-primary" id="net-clients-badge">0</span></div>
+            <div class="table-wrap"><table class="table" id="net-clients-tbl"></table></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h3>静态地址分配</h3></div>
+              <div class="form-grid-4 mb-12">
+                <input id="ls-mac" placeholder="MAC aa:bb:cc:dd:ee:ff" />
+                <input id="ls-ip" placeholder="IP 192.168.26.50" />
+                <input id="ls-name" placeholder="主机名（可选）" />
+                <button class="btn btn-primary" id="btn-ls-add">添加</button>
+              </div>
+              <div class="table-wrap"><table class="table" id="net-leases-tbl"></table></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>DNS</h3></div>
+              <div class="form-grid-2">
+                <div class="field"><label>上游 DNS（留空 = 用 WAN 下发的）</label><input id="dns-upstream" placeholder="223.5.5.5 119.29.29.29" /></div>
+                <div class="field"><label>本地域名后缀</label><input id="dns-domain" placeholder="lan" /></div>
+              </div>
+              <button class="btn btn-primary mb-12" id="btn-dns-save">保存 DNS</button>
+              <div class="card-header mt-12"><h3>本地解析</h3></div>
+              <div class="form-grid-3 mb-12">
+                <input id="dh-name" placeholder="名称，如 nas" />
+                <input id="dh-ip" placeholder="IP，如 192.168.26.10" />
+                <button class="btn btn-secondary" id="btn-dh-add">添加</button>
+              </div>
+              <div class="table-wrap"><table class="table" id="net-hosts-tbl"></table></div>
+              <div class="muted mt-12">静态分配里填了主机名的设备，也能用「主机名」或「主机名.后缀」访问。</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3>路由表</h3></div>
+            <div class="form-grid-4 mb-12">
+              <input id="rt-dst" placeholder="目标 CIDR" />
+              <input id="rt-gw" placeholder="网关" />
+              <input id="rt-dev" placeholder="接口" />
+              <button class="btn btn-primary" id="btn-rt-add">添加</button>
+            </div>
+            <div class="table-wrap"><table class="table" id="net-routes-tbl"></table></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h3>邻居表 (ARP / NDP)</h3></div>
+              <div class="table-wrap"><table class="table" id="net-neigh-tbl"></table></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>Ping</h3></div>
+              <div class="form-grid-3 mb-12">
+                <input id="diag-host" value="223.5.5.5" placeholder="主机" />
+                <select id="diag-iface"><option value="">默认</option></select>
+                <button class="btn btn-primary" id="btn-diag-ping"><svg class="ic"><use href="/icons/sprite.svg#ic-play"></use></svg><span>执行</span></button>
+              </div>
+              <pre class="code-box" id="diag-output">--</pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= SERVICES ================= -->
+        <section id="tab-services" class="tab-pane">
+          <div class="kpi-grid" id="svc-kpis"></div>
+          <div class="card" id="card-wg-srv">
+            <div class="card-header"><h3>WireGuard 服务器（远程回家）</h3><span class="badge" id="wg-srv-badge">--</span></div>
+            <div class="grid-2">
+              <div>
+                <label class="switch-row mb-12"><input type="checkbox" id="wg-srv-en" /> 启用：手机 / 电脑在外面通过 WireGuard 连回家里的局域网</label>
+                <div class="form-grid-2">
+                  <div class="field"><label>监听端口（UDP）</label><input id="wg-srv-port" type="number" min="1" max="65535" /></div>
+                  <div class="field"><label>VPN 网段（路由器地址）</label><input id="wg-srv-addr" placeholder="10.8.0.1/24" /></div>
+                  <div class="field"><label>对外地址（公网 IP 或 DDNS 域名）</label><input id="wg-srv-ep" /></div>
+                  <div class="field"><label>下发给客户端的 DNS（留空 = 路由器）</label><input id="wg-srv-dns" /></div>
+                  <div class="field"><label>客户端走哪些流量</label><select id="wg-srv-route"><option value="full">全部流量（公共 Wi-Fi 下也安全）</option><option value="lan">只访问家里局域网</option></select></div>
+                </div>
+                <div class="btn-row"><button class="btn btn-primary" id="btn-wg-srv-save">保存并应用</button></div>
+              </div>
+              <div><div id="wg-srv-info" class="kv-list"></div>
+                <div class="muted mt-12">本机 WAN 接在另一台路由器后面（双重 NAT）时，要在上级路由器把这个 UDP 端口转发到本机 WAN 地址，外网才能连进来。</div></div>
+            </div>
+            <div class="card-header mt-16"><h3>客户端</h3></div>
+            <div class="table-wrap"><table class="table" id="wg-peers-tbl"></table></div>
+            <div class="form-grid-3 mt-12">
+              <div class="field"><label>名称</label><input id="wg-peer-name" maxlength="32" placeholder="如 手机" /></div>
+              <div class="field"><label>额外子网（可选，异地组网用）</label><input id="wg-peer-routes" placeholder="如 192.168.50.0/24" /></div>
+              <div class="field"><label>&nbsp;</label><button class="btn btn-secondary" id="btn-wg-peer-add">添加客户端</button></div>
+            </div>
+            <div id="wg-peer-conf" class="sub-card mt-12 hidden">
+              <div class="card-header"><strong id="wg-peer-conf-title">--</strong><span class="btn-row"><button class="btn btn-ghost btn-sm" id="btn-wg-conf-dl">下载 .conf</button><button class="btn btn-ghost btn-sm" id="btn-wg-conf-close">关闭</button></span></div>
+              <div class="grid-2"><div id="wg-peer-qr" style="max-width:260px;background:#fff;border-radius:8px;padding:6px"></div><pre class="code-box" id="wg-peer-text"></pre></div>
+              <div class="muted mt-12">用 WireGuard App 扫码即可导入。配置里含私钥，不要发给别人。</div>
+            </div>
+          </div>
+          <div class="card" id="card-wg-cli">
+            <div class="card-header"><h3>WireGuard 客户端（连到别的服务器）</h3><span class="badge" id="wg-cli-badge">--</span></div>
+            <div class="grid-2">
+              <div>
+                <label class="switch-row mb-12"><input type="checkbox" id="wg-cli-en" /> 启用</label>
+                <div class="field"><label>粘贴服务商给的 .conf 配置（可选，会自动填好下面各项）</label><textarea id="wg-cli-import" rows="4" placeholder="[Interface]&#10;PrivateKey = ...&#10;Address = ...&#10;[Peer]&#10;PublicKey = ...&#10;Endpoint = ...&#10;AllowedIPs = 0.0.0.0/0"></textarea></div>
+                <div class="form-grid-2">
+                  <div class="field"><label>本机私钥</label><input id="wg-cli-priv" type="password" autocomplete="new-password" /></div>
+                  <div class="field"><label>隧道地址</label><input id="wg-cli-addr" placeholder="10.0.0.2/32" /></div>
+                  <div class="field"><label>服务器公钥</label><input id="wg-cli-peer" /></div>
+                  <div class="field"><label>服务器地址（host:port）</label><input id="wg-cli-ep" /></div>
+                  <div class="field"><label>AllowedIPs（含 0.0.0.0/0 = 局域网全部走隧道）</label><input id="wg-cli-allowed" /></div>
+                  <div class="field"><label>预共享密钥（可选）</label><input id="wg-cli-psk" type="password" autocomplete="new-password" /></div>
+                  <div class="field"><label>保活间隔（秒，0 = 关）</label><input id="wg-cli-ka" type="number" min="0" max="65535" /></div>
+                  <div class="field"><label>MTU</label><input id="wg-cli-mtu" type="number" min="1280" max="1500" /></div>
+                </div>
+                <div class="btn-row"><button class="btn btn-primary" id="btn-wg-cli-save">保存并应用</button><button class="btn btn-secondary" id="btn-wg-cli-import">导入配置</button></div>
+              </div>
+              <div><div id="wg-cli-info" class="kv-list"></div>
+                <div class="muted mt-12">全局模式下只有局域网设备（192.168.26.x）的 IPv4 流量走隧道，路由器自己和 IPv6 仍走 WAN；隧道断开时会回落到 WAN。</div></div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card" id="card-sqm">
+              <div class="card-header"><h3>SQM 智能限速（CAKE）</h3><span class="badge" id="sqm-badge">--</span></div>
+              <label class="switch-row mb-12"><input type="checkbox" id="sqm-en" /> 启用：打游戏 / 视频会议时不因下载而卡顿</label>
+              <div class="form-grid-2">
+                <div class="field"><label>下载带宽（Mbit/s，0 = 不限）</label><input id="sqm-down" type="number" min="0" step="0.1" /></div>
+                <div class="field"><label>上传带宽（Mbit/s，0 = 不限）</label><input id="sqm-up" type="number" min="0" step="0.1" /></div>
+                <div class="field"><label>链路类型</label><select id="sqm-ovh"><option value="ethernet">光纤 / 以太网</option><option value="pppoe">光纤 PPPoE 拨号</option><option value="docsis">有线电视（Cable）</option><option value="vdsl">VDSL</option><option value="adsl">ADSL</option><option value="none">不补偿</option></select></div>
+                <div class="field"><label>优先级</label><select id="sqm-ds"><option value="diffserv4">按 DSCP 分 4 级（推荐）</option><option value="diffserv3">按 DSCP 分 3 级</option><option value="besteffort">不区分</option></select></div>
+              </div>
+              <label class="switch-row mb-12"><input type="checkbox" id="sqm-nat" /> 按内网设备公平分配带宽</label>
+              <div class="btn-row"><button class="btn btn-primary" id="btn-sqm-save">保存并应用</button></div>
+              <div id="sqm-info" class="kv-list mt-12"></div>
+              <div class="muted mt-12">带宽填实测速度的 85-95%。启用期间 PPE 硬件加速会改为软件加速（硬件直通会绕过限速）；CPU 能整形的上限约几百 Mbit/s。</div>
+            </div>
+            <div class="card" id="card-upnp">
+              <div class="card-header"><h3>UPnP / NAT-PMP</h3><span class="badge" id="upnp-badge">--</span></div>
+              <label class="switch-row mb-12"><input type="checkbox" id="upnp-en" /> 启用：游戏机 / P2P 软件自动打开端口</label>
+              <div class="check-group mb-12"><label class="switch-row"><input type="checkbox" id="upnp-pmp" /> NAT-PMP / PCP</label><label class="switch-row"><input type="checkbox" id="upnp-secure" /> 只允许映射到请求设备自己</label></div>
+              <div class="form-grid-2">
+                <div class="field"><label>允许端口 从</label><input id="upnp-min" type="number" min="1" max="65535" /></div>
+                <div class="field"><label>到</label><input id="upnp-max" type="number" min="1" max="65535" /></div>
+              </div>
+              <div class="btn-row"><button class="btn btn-primary" id="btn-upnp-save">保存并应用</button><button class="btn btn-ghost" id="btn-upnp-clear">清除全部映射</button></div>
+              <div class="table-wrap mt-12"><table class="table" id="upnp-tbl"></table></div>
+              <div class="muted mt-12">本机在另一台路由器后面时，映射只在本机这一层生效。</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>动态域名（DDNS）</h3><span class="badge" id="ddns-badge">--</span></div>
+            <div class="table-wrap"><table class="table" id="ddns-tbl"></table></div>
+            <div class="sub-card mt-12">
+              <div class="card-header"><strong id="ddns-form-title">添加</strong><button class="btn btn-ghost btn-sm hidden" id="btn-ddns-new">新建</button></div>
+              <div class="form-grid-3">
+                <div class="field"><label>服务商</label><select id="ddns-provider"></select></div>
+                <div class="field"><label>IP 来源</label><select id="ddns-src"><option value="web">公网（外网看到的地址，推荐）</option><option value="iface">WAN 接口地址</option></select></div>
+                <div class="field"><label>记录</label><div class="check-group"><label class="switch-row"><input type="checkbox" id="ddns-v4" /> IPv4 (A)</label><label class="switch-row"><input type="checkbox" id="ddns-v6" /> IPv6 (AAAA)</label><label class="switch-row"><input type="checkbox" id="ddns-en" /> 启用</label></div></div>
+              </div>
+              <div class="form-grid-3" id="ddns-fields"></div>
+              <div class="btn-row"><button class="btn btn-primary" id="btn-ddns-save">保存并立即更新</button></div>
+            </div>
+            <div class="muted mt-12">每 5 分钟检查一次，地址变化或距上次成功超过 24 小时才提交。IPv6 记录是路由器自己的地址。</div>
+          </div>
+        </section>
+
+        <!-- ================= FIREWALL ================= -->
+        <section id="tab-firewall" class="tab-pane">
+          <div class="card">
+            <div class="card-header"><h3>策略</h3><button class="btn btn-primary btn-sm" id="btn-fw-save-opts">应用</button></div>
+            <div class="form-grid-3">
+              <label class="switch-row"><input type="checkbox" id="fw-nat" /> NAT Masquerade</label>
+              <label class="switch-row"><input type="checkbox" id="fw-syn" /> SYN 限速</label>
+              <label class="switch-row"><input type="checkbox" id="fw-mss" /> MSS 钳位</label>
+              <label class="switch-row"><input type="checkbox" id="fw-ping" /> WAN Ping</label>
+              <label class="switch-row"><input type="checkbox" id="fw-ssh" /> WAN SSH</label>
+              <label class="switch-row"><input type="checkbox" id="fw-webui" /> WAN WebUI</label>
+            </div>
+            <div class="form-grid-3 mt-12">
+              <div class="field"><label>NAT 类型</label>
+                <select id="fw-nat-type">
+                  <option value="nat3">NAT3 端口限制锥形（默认）</option>
+                  <option value="nat1">NAT1 全锥形（UDP）</option>
+                </select>
+              </div>
+            </div>
+            <div class="muted">全锥形：局域网设备的 UDP 端口一旦向外发过包，任何外网主机都能直接发到这个端口（30 分钟内有效），对 P2P 联机、语音更友好。路由器上级还有一层 NAT 时，最终类型取决于上级。</div>
+            <div id="fw-fc-box" class="mt-12 hidden">
+              <div class="muted mb-12" id="fw-fc-count"></div>
+              <div class="table-wrap"><table class="table" id="fw-fc-tbl"></table></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3>端口转发</h3></div>
+            <div class="form-grid-6 mb-12">
+              <input id="pf-name" placeholder="名称" />
+              <select id="pf-proto"><option value="tcp">TCP</option><option value="udp">UDP</option><option value="tcp+udp">TCP+UDP</option></select>
+              <select id="pf-iface"><option value="any">WAN 全部</option><option value="eth0">eth0</option></select>
+              <input id="pf-ext" placeholder="外部端口" />
+              <input id="pf-dip" placeholder="目标 IP" />
+              <div class="inline-flex"><input id="pf-dport" placeholder="目标端口" /><button class="btn btn-primary" id="btn-pf-add">添加</button></div>
+            </div>
+            <div class="table-wrap"><table class="table" id="fw-pf-tbl"></table></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3>过滤规则</h3></div>
+            <div class="form-grid-6 mb-12">
+              <input id="cr-name" placeholder="名称" />
+              <select id="cr-chain"><option value="input">INPUT</option><option value="forward">FORWARD</option></select>
+              <select id="cr-action"><option value="accept">ACCEPT</option><option value="drop">DROP</option><option value="reject">REJECT</option></select>
+              <select id="cr-proto"><option value="tcp">TCP</option><option value="udp">UDP</option><option value="tcp+udp">TCP+UDP</option><option value="icmp">ICMP</option><option value="any">ANY</option></select>
+              <input id="cr-src" placeholder="源 IP" />
+              <div class="inline-flex"><input id="cr-dport" placeholder="端口" /><button class="btn btn-primary" id="btn-cr-add">添加</button></div>
+            </div>
+            <div class="table-wrap"><table class="table" id="fw-cr-tbl"></table></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h3>监听端口</h3></div>
+              <div class="table-wrap"><table class="table" id="fw-listen-tbl"></table></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3>连接表</h3>
+                <div class="inline-flex"><input id="ct-filter" class="input-sm" placeholder="筛选" /><button class="btn btn-danger btn-sm" id="btn-ct-flush">清空</button></div>
+              </div>
+              <div class="table-wrap"><table class="table" id="fw-ct-tbl"></table></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3>nftables</h3></div>
+            <pre class="code-box" id="fw-ruleset-box">--</pre>
+          </div>
+        </section>
+
+        <!-- ================= SHELL ================= -->
+        <section id="tab-shell" class="tab-pane shell-pane">
+          <div class="card shell-card">
+            <div class="card-header">
+              <h3>Shell</h3>
+              <div class="btn-row">
+                <button class="btn btn-secondary btn-sm" id="btn-shell-reload"><svg class="ic"><use href="/icons/sprite.svg#ic-refresh-cw"></use></svg><span>重连</span></button>
+                <a class="btn btn-ghost btn-sm" id="btn-shell-popout" target="_blank" rel="noopener"><svg class="ic"><use href="/icons/sprite.svg#ic-external-link"></use></svg><span>新窗口</span></a>
+              </div>
+            </div>
+            <div class="shell-wrap"><iframe id="shell-frame" class="shell-frame" title="Shell"></iframe></div>
+          </div>
+        </section>
+
+        <!-- ================= SYSTEM ================= -->
+        <section id="tab-system" class="tab-pane">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h3>系统信息</h3></div>
+              <div id="sys-info-list" class="kv-list"></div>
+              <div class="btn-row mt-16">
+                <button class="btn btn-danger" id="btn-reboot"><svg class="ic"><use href="/icons/sprite.svg#ic-power"></use></svg><span>重启</span></button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>修改 WebUI 密码</h3></div>
+              <div class="field"><label>新密码</label><input type="password" id="new-pw" /></div>
+              <button class="btn btn-primary" id="btn-change-pw">保存</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>日志</h3>
+              <div class="btn-row">
+                <button class="btn btn-secondary btn-sm" data-log-src="dmesg">dmesg</button>
+                <button class="btn btn-secondary btn-sm" data-log-src="journal">journal</button>
+                <button class="btn btn-secondary btn-sm" data-log-src="webui">webui</button>
+              </div>
+            </div>
+            <pre class="code-box" id="sys-logs-box">--</pre>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3>Flash 分区 / 启动参数</h3></div>
+            <pre class="code-box" id="sys-mtd-box">--</pre>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

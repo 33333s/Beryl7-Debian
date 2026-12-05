@@ -1,0 +1,2 @@
+# New network interfaces (Wi-Fi APs/STA, USB tethering / modems) join the offload flowtable
+ACTION=="add", SUBSYSTEM=="net", KERNEL!="lo|veth*|ifb*|teql*|wg*|ppp*|br-*", RUN+="/bin/systemctl --no-block start mt3600be-ft-sync.service"

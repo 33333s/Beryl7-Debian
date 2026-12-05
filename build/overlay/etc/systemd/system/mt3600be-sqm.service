@@ -1,0 +1,12 @@
+[Unit]
+Description=SQM (CAKE) shaping on the WAN
+After=network.target mt3600be-pppoe.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/python3 /opt/mt3600be-webui/backend/sqm_mgr.py start
+ExecStop=/usr/bin/python3 /opt/mt3600be-webui/backend/sqm_mgr.py stop
+
+[Install]
+WantedBy=multi-user.target

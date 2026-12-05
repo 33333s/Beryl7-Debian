@@ -1,0 +1,11 @@
+[Unit]
+Description=Wi-Fi AP %i (hostapd)
+# not After=mt3600be-wifi.service: the loader itself starts this unit (wifi_mgr apply)
+After=systemd-networkd.service
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+ExecStart=/usr/local/sbin/hostapd /run/mt3600be/hostapd-%i.conf
+Restart=on-failure
+RestartSec=10

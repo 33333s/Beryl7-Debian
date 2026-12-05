@@ -1,0 +1,14 @@
+# Wi-Fi STA uplink (wireless WAN), managed by the WebUI (wifi_mgr.py)
+[Match]
+Name=wlsta0
+
+[Link]
+RequiredForOnline=no
+
+[Network]
+DHCP=ipv4
+IPv4Forwarding=yes
+
+[DHCPv4]
+UseDNS=yes
+RouteMetric=600

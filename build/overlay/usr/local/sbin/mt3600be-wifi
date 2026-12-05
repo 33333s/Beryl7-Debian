@@ -1,0 +1,49 @@
+#!/bin/sh
+# Load the MT7990 Wi-Fi driver (mt7996e) after the network/SSH are up, behind a
+# crash marker: if a previous load never finished (driver/firmware hang), skip it
+# so the box stays reachable. Re-enable with: rm /var/lib/mt3600be/wifi-disabled
+S=/var/lib/mt3600be
+mkdir -p "$S"
+# "reload": unload the driver first (WED on/off switch), APs are re-applied below
+if [ "$1" = "reload" ] && [ -e /sys/module/mt7996e ]; then
+	rmmod mt7996e || { echo "rmmod mt7996e failed"; exit 1; }
+	sleep 2
+fi
+if [ -e "$S/wifi-disabled" ]; then
+	echo "Wi-Fi driver disabled: $(cat "$S/wifi-disabled")"
+	exit 0
+fi
+# Wi-Fi hardware offload (WED v3.1 -> PPE): on by default; off when
+# /etc/mt3600be-webui/wifi-wed-off exists (WebUI switch) or a WED load hung
+# before ($S/wed-failed; the WebUI clears it when WED is switched on again).
+WED=1
+{ [ -e /etc/mt3600be-webui/wifi-wed-off ] || [ -e "$S/wed-failed" ]; } && WED=0
+if [ -e "$S/wifi-loading" ]; then
+	if grep -q "wed=1" "$S/wifi-loading"; then
+		echo "previous Wi-Fi load with WED did not finish ($(cat "$S/wifi-loading")) -> retrying without WED"
+		echo "$(date '+%F %T') WED load hung (started $(cat "$S/wifi-loading"))" > "$S/wed-failed"
+		WED=0
+	else
+		echo "previous Wi-Fi driver load did not finish ($(cat "$S/wifi-loading")) -> disabling"
+		echo "$(date '+%F %T') previous load hung (started $(cat "$S/wifi-loading"))" > "$S/wifi-disabled"
+		rm -f "$S/wifi-loading"
+		sync
+		exit 0
+	fi
+fi
+echo "$(date '+%F %T') wed=$WED" > "$S/wifi-loading"
+sync
+modprobe mt7996e wed_enable=$WED
+# give firmware download + band init time to finish (or to hang) while marked
+i=0
+while [ $i -lt 20 ] && ! ls /sys/class/ieee80211/ 2>/dev/null | grep -q phy; do sleep 1; i=$((i+1)); done
+sleep 10
+iw phy > /dev/null 2>&1
+# re-apply the regulatory domain chosen in the WebUI
+CC=$(sed -n 's/.*"country": *"\([A-Z0-9][A-Z0-9]\)".*/\1/p' /etc/mt3600be-webui/wifi.json 2>/dev/null)
+if [ -n "$CC" ] && iw reg set "$CC"; then echo "regdomain $CC applied"; fi
+rm -f "$S/wifi-loading"
+sync
+echo "Wi-Fi driver loaded (wed=$WED): $(ls /sys/class/ieee80211/ 2>/dev/null | tr '\n' ' ')"
+# bring up the APs / STA uplink configured in the WebUI (no-op when all are disabled)
+python3 /opt/mt3600be-webui/backend/wifi_mgr.py apply || true

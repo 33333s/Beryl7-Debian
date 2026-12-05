@@ -1,0 +1,7 @@
+[Unit]
+Description=Wi-Fi on/off schedule check
+After=mt3600be-wifi.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/mt3600be-webui/backend/wifi_mgr.py schedule-check

@@ -1,0 +1,18 @@
+From: mt3600be
+Subject: [PATCH] mt7996: build without WED flow flush/idle (kernel 6.12)
+---
+--- a/mt7996/main.c	2026-12-04 16:14:23.907910661 +0800
++++ b/mt7996/main.c	2026-12-04 16:14:23.922851744 +0800
+@@ -7,6 +7,12 @@
+ #include "mcu.h"
+ #include "mac.h"
+ 
++/* MT3600BE: the 25.12 kernel (6.12) has no WED flow flush/idle hooks */
++#ifndef mtk_wed_device_flow_flush
++#define mtk_wed_device_flow_flush(_dev, _idx, _match, _data) 	({ (void)(_dev); (void)(_idx); (void)(_match); (void)(_data); })
++#define mtk_wed_device_flow_idle(_dev, _idx, _match, _data) 	({ (void)(_dev); (void)(_idx); (void)(_match); (void)(_data); -EOPNOTSUPP; })
++#endif
++
+ int mt7996_run(struct mt7996_phy *phy)
+ {
+ 	struct mt7996_dev *dev = phy->dev;

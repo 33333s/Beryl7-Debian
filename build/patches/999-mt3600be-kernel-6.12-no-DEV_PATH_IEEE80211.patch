@@ -1,0 +1,21 @@
+From: mt3600be
+Subject: [PATCH] mac80211: build on kernel 6.12 without DEV_PATH_IEEE80211
+
+The 25.12 kernel (6.12) lacks the v7.3 flowtable ieee80211 forward path backport.
+---
+--- a/net/mac80211/iface.c	2026-12-04 16:11:09.714007275 +0800
++++ b/net/mac80211/iface.c	2026-12-04 16:11:09.734329274 +0800
+@@ -1020,13 +1020,6 @@
+ 	struct sta_info *sta;
+ 	int ret = -ENOENT;
+ 
+-	if (ctx->ieee80211) {
+-		path->type = DEV_PATH_IEEE80211;
+-		path->dev = ctx->dev;
+-		ctx->dev = NULL;
+-		return 0;
+-	}
+-
+ 	sdata = IEEE80211_DEV_TO_SUB_IF(ctx->dev);
+ 	local = sdata->local;
+ 

@@ -1,0 +1,7 @@
+[Unit]
+Description=Reconnect the Wi-Fi STA uplink if it is down
+After=mt3600be-wifi.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/mt3600be-webui/backend/wifi_mgr.py sta-check

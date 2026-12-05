@@ -1,0 +1,10 @@
+[Match]
+Name=eth1
+
+[Link]
+RequiredForOnline=no
+
+[Network]
+Bridge=br-lan
+ConfigureWithoutCarrier=yes
+LinkLocalAddressing=no

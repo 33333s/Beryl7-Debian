@@ -1,0 +1,9 @@
+[Unit]
+Description=Periodic Wi-Fi STA uplink check
+
+[Timer]
+OnBootSec=3min
+OnUnitInactiveSec=3min
+
+[Install]
+WantedBy=timers.target

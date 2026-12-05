@@ -1,0 +1,4 @@
+# everything here runs on Linux: keep LF line endings on every checkout
+* text=auto eol=lf
+*.png binary
+*.patch -text

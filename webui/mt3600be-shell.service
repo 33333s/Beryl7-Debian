@@ -1,0 +1,18 @@
+[Unit]
+Description=GL-MT3600BE Web Shell (ttyd, LAN only)
+After=network.target systemd-networkd.service
+Wants=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/root
+Environment=TERM=xterm-256color
+Environment=HOME=/root
+# ttyd -i binds to br-lan's address at start: wait until the LAN address is configured
+ExecStartPre=/bin/sh -c 'for i in $(seq 60); do ip -4 -o addr show dev br-lan | grep -q inet && exit 0; sleep 1; done; exit 0'
+ExecStart=/usr/local/bin/ttyd -p 7681 -i br-lan -W -t fontSize=13 -t "fontFamily=JetBrains Mono,Fira Code,Consolas,monospace" -t 'theme={"background":"#151e27","foreground":"#ebe3d3","cursor":"#c9a87c","selectionBackground":"#2c3b4c","black":"#1c2733","red":"#d4655c","green":"#5ea885","yellow":"#d49b54","blue":"#6b93b5","magenta":"#a98cc2","cyan":"#69a8b0","white":"#ebe3d3"}' /bin/bash --login
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

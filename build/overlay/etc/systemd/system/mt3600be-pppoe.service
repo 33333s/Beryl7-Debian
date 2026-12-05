@@ -1,0 +1,12 @@
+[Unit]
+Description=PPPoE WAN (pppd, peer /etc/ppp/peers/mt3600be-wan, managed by the WebUI)
+After=systemd-networkd.service
+Wants=systemd-networkd.service
+
+[Service]
+ExecStart=/usr/sbin/pppd call mt3600be-wan nodetach
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

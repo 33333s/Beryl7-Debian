@@ -1,0 +1,10 @@
+#!/bin/sh
+# pppd ip-up hook ($1 = interface): give the DNS servers of the PPPoE session to
+# systemd-resolved (skipped when the WebUI sets its own upstream DNS).
+[ "$1" = ppp0 ] || exit 0
+[ -e /run/mt3600be/dns-override ] && exit 0
+[ -n "$DNS1$DNS2" ] || exit 0
+resolvectl dns ppp0 $DNS1 $DNS2
+resolvectl default-route ppp0 yes
+resolvectl domain ppp0 '~.'
+exit 0

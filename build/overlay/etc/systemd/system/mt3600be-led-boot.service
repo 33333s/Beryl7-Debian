@@ -1,0 +1,12 @@
+[Unit]
+Description=White status LED while booting (the WebUI switches to blue when up)
+DefaultDependencies=no
+After=systemd-modules-load.service
+Before=sysinit.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'for i in 1 2 3 4 5 6 7 8 9 10; do [ -e /sys/class/leds/white:status ] && break; sleep 0.5; done; echo none > /sys/class/leds/blue:status/trigger; echo 0 > /sys/class/leds/blue:status/brightness; echo 1 > /sys/class/leds/white:status/brightness; true'
+
+[Install]
+WantedBy=sysinit.target

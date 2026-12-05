@@ -1,0 +1,25 @@
+From: mt3600be
+Subject: [PATCH] mt7996: build against the kernel 6.12 WED API (no per-wcid ppe_check, no flow_prio)
+---
+--- a/mt7996/mac.c	2026-12-04 16:15:50.193889609 +0800
++++ b/mt7996/mac.c	2026-12-04 16:15:50.228978190 +0800
+@@ -422,8 +422,7 @@
+ 
+ 	mtk_wed_device_ppe_check(&dev->mt76.mmio.wed, skb,
+ 				 FIELD_GET(MT_DMA_PPE_CPU_REASON, info),
+-				 FIELD_GET(MT_DMA_PPE_ENTRY, info),
+-				 msta_link->wcid.idx);
++				 FIELD_GET(MT_DMA_PPE_ENTRY, info));
+ }
+ 
+ static int
+--- a/mt7996/mmio.c	2026-12-04 16:15:50.195213849 +0800
++++ b/mt7996/mmio.c	2026-12-04 16:15:50.229072184 +0800
+@@ -613,7 +613,6 @@
+ 	wed->wlan.release_rx_buf = mt76_wed_release_rx_buf;
+ 	wed->wlan.offload_enable = mt76_wed_offload_enable;
+ 	wed->wlan.offload_disable = mt76_wed_offload_disable;
+-	wed->wlan.flow_prio = mt76_wed_flow_prio;
+ 	if (!hif2) {
+ 		wed->wlan.reset = mt7996_mmio_wed_reset;
+ 		wed->wlan.reset_complete = mt76_wed_reset_complete;

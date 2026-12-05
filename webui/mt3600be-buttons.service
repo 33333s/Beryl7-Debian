@@ -1,0 +1,14 @@
+[Unit]
+Description=GL-MT3600BE slide switch + reset button
+Before=mt3600be-wifi.service mt3600be-webui.service
+After=systemd-modules-load.service
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/mt3600be-webui/backend
+ExecStart=/usr/bin/python3 /opt/mt3600be-webui/backend/buttons.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,7 @@
+#!/bin/sh
+# pppd ip-up hook ($1 = interface): ppp0 is a new netdev on every connect, so re-attach the
+# SQM qdiscs, restart miniupnpd (its ext_ifname) and push the new address to DDNS.
+[ "$1" = ppp0 ] || exit 0
+systemctl --no-block try-restart mt3600be-sqm.service mt3600be-upnp.service
+systemctl -q is-enabled mt3600be-ddns.timer 2>/dev/null && systemctl --no-block start mt3600be-ddns.service
+exit 0

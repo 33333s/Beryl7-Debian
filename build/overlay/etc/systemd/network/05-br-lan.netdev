@@ -1,0 +1,10 @@
+# LAN bridge: eth1 + Wi-Fi APs (wl2g / wl5g, added by hostapd).
+# MACAddress=none: the kernel uses the lowest port MAC = eth1's, so the LAN MAC
+# (and its IPv6 link-local address) stay the same as before the bridge.
+[NetDev]
+Name=br-lan
+Kind=bridge
+MACAddress=none
+
+[Bridge]
+STP=no

@@ -1,0 +1,4 @@
+#!/bin/sh
+[ "$1" = ppp0 ] || exit 0
+resolvectl revert ppp0 2>/dev/null
+exit 0

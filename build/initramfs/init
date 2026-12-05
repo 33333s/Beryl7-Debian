@@ -1,0 +1,68 @@
+#!/bin/busybox sh
+# MT3600BE rescue init (embedded in the kernel image).
+# Normal path: mount UBIFS volume ubi0:rootfs and switch_root to Debian.
+# Fallback (no serial console available): bring up eth1 = 192.168.26.1/24,
+# serve DHCP, and start telnetd so the box can be repaired over the LAN.
+/bin/busybox --install -s /bin
+export PATH=/bin
+mkdir -p /proc /sys /dev /newroot /tmp /var/lib/misc
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev
+log() { echo "rescue-init: $*" > /dev/kmsg; }
+
+log "start"
+for i in $(seq 1 60); do [ -e /dev/ubi0 ] && break; sleep 0.25; done
+[ -e /dev/ubi0 ] || log "ubi0 not present"
+
+reason=""
+if [ -e /dev/ubi0 ] && mount -t ubifs -o noatime ubi0:rootfs /newroot; then
+	if [ -e /newroot/rescue ]; then
+		reason="/rescue flag present on rootfs"
+	elif [ -f /newroot/upgrade/run.sh ]; then
+		# Upgrade hook staged by mt3600be-sysupgrade: run it from RAM with the
+		# rootfs unmounted so it can rewrite the rootfs volume.
+		log "upgrade hook found, staging to RAM"
+		mkdir -p /tmp/upgrade
+		if cp -a /newroot/upgrade/. /tmp/upgrade/; then
+			rm -rf /newroot/upgrade
+			sync
+			umount /newroot
+			log "running upgrade hook"
+			sh /tmp/upgrade/run.sh > /tmp/upgrade.log 2>&1
+			reason="upgrade hook failed (rc=$?), see /tmp/upgrade.log"
+		else
+			reason="cannot copy upgrade payload to RAM"
+		fi
+	elif [ -x /newroot/sbin/init ] || [ -L /newroot/sbin/init ]; then
+		log "switching to Debian"
+		umount /proc /sys
+		mount --move /dev /newroot/dev
+		exec switch_root /newroot /sbin/init
+	else
+		reason="no /sbin/init on rootfs"
+	fi
+else
+	reason="cannot mount ubi0:rootfs"
+fi
+
+log "RESCUE MODE: $reason"
+mkdir -p /dev/pts && mount -t devpts devpts /dev/pts
+ip link set lo up
+for i in $(seq 1 40); do [ -e /sys/class/net/eth1 ] && break; sleep 0.25; done
+ip link set eth1 up
+ip addr add 192.168.26.1/24 dev eth1
+cat > /tmp/udhcpd.conf <<EOF
+start 192.168.26.100
+end 192.168.26.250
+interface eth1
+lease_file /var/lib/misc/udhcpd.leases
+option subnet 255.255.255.0
+option lease 600
+EOF
+touch /var/lib/misc/udhcpd.leases
+udhcpd /tmp/udhcpd.conf
+telnetd -l /bin/sh
+echo "$reason" > /tmp/rescue-reason
+dmesg > /tmp/dmesg.txt
+while true; do sleep 3600; done

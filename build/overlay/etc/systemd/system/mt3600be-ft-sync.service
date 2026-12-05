@@ -1,0 +1,9 @@
+[Unit]
+Description=Add hotplugged netdevs (Wi-Fi, USB) to the offload flowtable
+After=nftables.service
+
+[Service]
+Type=oneshot
+# let a burst of new interfaces (hostapd BSSes) settle into one run
+ExecStartPre=/bin/sleep 2
+ExecStart=/usr/bin/python3 /opt/mt3600be-webui/backend/firewall_mgr.py sync-ft

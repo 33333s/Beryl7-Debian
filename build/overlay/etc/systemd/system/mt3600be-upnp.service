@@ -1,0 +1,15 @@
+[Unit]
+Description=UPnP IGD / NAT-PMP / PCP port mapping (miniupnpd)
+After=network.target nftables.service mt3600be-webui.service
+
+[Service]
+Type=forking
+PIDFile=/run/mt3600be-miniupnpd.pid
+ExecStartPre=/usr/bin/python3 /opt/mt3600be-webui/backend/upnp_mgr.py prepare
+ExecStart=/usr/sbin/miniupnpd -f /run/mt3600be/miniupnpd.conf -P /run/mt3600be-miniupnpd.pid
+ExecStopPost=-/usr/bin/python3 /opt/mt3600be-webui/backend/upnp_mgr.py flush
+Restart=on-failure
+RestartSec=15
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,9 @@
+[Unit]
+Description=Wi-Fi STA uplink (wpa_supplicant on wlsta0)
+# not After=mt3600be-wifi.service: the loader itself starts this unit (wifi_mgr apply)
+After=systemd-networkd.service
+
+[Service]
+ExecStart=/usr/local/sbin/wpa_supplicant -s -i wlsta0 -D nl80211 -c /run/mt3600be/wpa-wlsta0.conf
+Restart=on-failure
+RestartSec=10

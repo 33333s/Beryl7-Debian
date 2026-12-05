@@ -1,0 +1,101 @@
+#!/bin/bash
+# Flash a debian13-mt3600be-sysupgrade.bin (OpenWrt-style tar: kernel FIT + UBIFS root)
+# from the running Debian system.
+#
+#   1. verify the image (tar layout, FIT/UBIFS magic, sizes vs. UBI volumes)
+#   2. write the kernel FIT to the "kernel" UBI volume right away (it is not mounted)
+#   3. stage root.ubifs + a static-ish ubiupdatevol into /upgrade with run.sh
+#   4. reboot: the rescue initramfs copies /upgrade to RAM, unmounts the rootfs,
+#      runs run.sh (rewrites the "rootfs" volume) and reboots into the new system.
+#
+# The new system is a clean install (like sysupgrade -n): nothing is carried over.
+set -euo pipefail
+
+IMG="${1:-}"
+YES="${2:-}"
+[ -n "$IMG" ] && [ -f "$IMG" ] || { echo "usage: $0 <debian13-mt3600be-sysupgrade.bin> [-y]"; exit 1; }
+[ "$(id -u)" = 0 ] || { echo "must run as root"; exit 1; }
+
+vol_dev() {  # UBI volume name -> /dev/ubi0_N
+	local v
+	for v in /sys/class/ubi/ubi0_*; do
+		[ "$(cat "$v/name")" = "$1" ] && { echo "/dev/$(basename "$v")"; return 0; }
+	done
+	return 1
+}
+vol_bytes() { local d; d=$(basename "$1"); echo $(( $(cat /sys/class/ubi/$d/reserved_ebs) * $(cat /sys/class/ubi/ubi0/eraseblock_size) )); }
+
+KDEV=$(vol_dev kernel) || { echo "no 'kernel' UBI volume"; exit 1; }
+RDEV=$(vol_dev rootfs) || { echo "no 'rootfs' UBI volume"; exit 1; }
+BOARD=sysupgrade-glinet_gl-mt3600be
+
+WORK=$(mktemp -d /tmp/sysupgrade.XXXXXX)
+trap 'rm -rf "$WORK"' EXIT
+echo "[1/4] verifying $IMG"
+tar -xf "$IMG" -C "$WORK" "$BOARD/kernel" "$BOARD/root" "$BOARD/CONTROL"
+K="$WORK/$BOARD/kernel"; R="$WORK/$BOARD/root"
+[ "$(od -An -tx1 -N4 "$K" | tr -d ' ')" = "d00dfeed" ] || { echo "kernel is not a FIT image"; exit 1; }
+[ "$(od -An -tx1 -N4 "$R" | tr -d ' ')" = "31181006" ] || { echo "root is not a UBIFS image"; exit 1; }
+KS=$(stat -c %s "$K"); RS=$(stat -c %s "$R")
+KMAX=$(vol_bytes "$KDEV"); RMAX=$(vol_bytes "$RDEV")
+[ "$KS" -le "$KMAX" ] || { echo "kernel ($KS) larger than kernel volume ($KMAX)"; exit 1; }
+[ "$RS" -le "$RMAX" ] || { echo "root ($RS) larger than rootfs volume ($RMAX)"; exit 1; }
+cat "$WORK/$BOARD/CONTROL"
+echo "kernel $KS / $KMAX bytes, root $RS / $RMAX bytes"
+
+FREE=$(df --output=avail -B1 / | tail -1)
+[ "$FREE" -gt $(( RS + 8*1024*1024 )) ] || { echo "not enough free space on / to stage the root image"; exit 1; }
+
+if [ "$YES" != "-y" ]; then
+	read -r -p "This wipes the current system and reboots. Continue? [y/N] " a
+	[ "$a" = y ] || [ "$a" = Y ] || { echo "aborted"; exit 1; }
+fi
+
+echo "[2/4] staging root image to /upgrade"
+rm -rf /upgrade; mkdir -p /upgrade/bin /upgrade/lib
+cp "$R" /upgrade/root.ubifs
+UBIUP=$(command -v ubiupdatevol)
+for tool in ubiupdatevol ubirmvol ubirsvol; do
+	T=$(command -v "$tool")
+	cp "$T" /upgrade/bin/
+	for lib in $(ldd "$T" | awk '/=>/ {print $3} /ld-linux/ {print $1}'); do cp -L "$lib" /upgrade/lib/; done
+done
+LD=$(basename "$(ldd "$UBIUP" | awk '/ld-linux/ {print $1}')")
+RSUM=$(sha256sum /upgrade/root.ubifs | cut -d' ' -f1)
+cat > /upgrade/run.sh <<EOF
+#!/bin/sh
+# executed by the rescue initramfs from RAM with the rootfs unmounted
+set -e
+D=/tmp/upgrade
+log() { echo "mt3600be-sysupgrade: \$*" > /dev/kmsg; echo "\$*"; }
+[ "\$(sha256sum \$D/root.ubifs | cut -d' ' -f1)" = "$RSUM" ] || { log "root image checksum mismatch"; exit 1; }
+X="\$D/lib/$LD --library-path \$D/lib"
+vol() { for v in /sys/class/ubi/ubi0_*; do [ "\$(cat \$v/name)" = "\$1" ] && { basename \$v; return 0; }; done; return 1; }
+# A U-Boot/OpenWrt-style layout leaves a rootfs_data volume: drop it and give all
+# free LEBs to rootfs, so Debian gets the whole UBI device.
+if vol rootfs_data >/dev/null; then
+	log "removing rootfs_data volume"
+	\$X \$D/bin/ubirmvol /dev/ubi0 -N rootfs_data
+fi
+R=\$(vol rootfs) || { log "rootfs volume not found"; exit 1; }
+AVAIL=\$(cat /sys/class/ubi/ubi0/avail_eraseblocks)
+if [ "\$AVAIL" -gt 0 ]; then
+	NEW=\$(( \$(cat /sys/class/ubi/\$R/reserved_ebs) + AVAIL ))
+	log "growing rootfs to \$NEW LEBs"
+	\$X \$D/bin/ubirsvol /dev/ubi0 -N rootfs -S \$NEW
+fi
+RDEV=/dev/\$R
+log "writing rootfs volume \$RDEV ($RS bytes)"
+\$X \$D/bin/ubiupdatevol "\$RDEV" \$D/root.ubifs
+sync
+log "done, rebooting"
+reboot -f
+EOF
+sync
+
+echo "[3/4] writing kernel volume $KDEV"
+ubiupdatevol "$KDEV" "$K"
+sync
+
+echo "[4/4] rebooting into the upgrade hook"
+systemctl reboot

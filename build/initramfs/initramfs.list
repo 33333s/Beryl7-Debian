@@ -1,0 +1,21 @@
+# gen_init_cpio list for the MT3600BE rescue initramfs (embedded in Image)
+dir /dev 0755 0 0
+nod /dev/console 0600 0 0 c 5 1
+nod /dev/kmsg 0644 0 0 c 1 11
+dir /bin 0755 0 0
+dir /proc 0755 0 0
+dir /sys 0755 0 0
+dir /tmp 1777 0 0
+dir /newroot 0755 0 0
+dir /root 0700 0 0
+dir /var 0755 0 0
+dir /var/lib 0755 0 0
+dir /var/lib/misc 0755 0 0
+dir /lib 0755 0 0
+dir /lib/firmware 0755 0 0
+dir /lib/firmware/mediatek 0755 0 0
+dir /lib/firmware/mediatek/mt7987 0755 0 0
+file /init /home/y/mt3600be/scripts/initramfs/init 0755 0 0
+file /bin/busybox /home/y/mt3600be/rescue/x/usr/bin/busybox 0755 0 0
+file /lib/firmware/mediatek/mt7987/i2p5ge-phy-pmb.bin /home/y/mt3600be/openwrt/build_dir/target-aarch64_cortex-a53_musl/root-mediatek/lib/firmware/mediatek/mt7987/i2p5ge-phy-pmb.bin 0644 0 0
+file /lib/firmware/mediatek/mt7987/i2p5ge-phy-DSPBitTb.bin /home/y/mt3600be/openwrt/build_dir/target-aarch64_cortex-a53_musl/root-mediatek/lib/firmware/mediatek/mt7987/i2p5ge-phy-DSPBitTb.bin 0644 0 0

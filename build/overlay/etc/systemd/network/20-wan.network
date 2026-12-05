@@ -1,0 +1,13 @@
+[Match]
+Name=eth0
+
+[Link]
+RequiredForOnline=no
+
+[Network]
+DHCP=yes
+IPv4Forwarding=yes
+
+[DHCPv4]
+UseDNS=yes
+RouteMetric=100

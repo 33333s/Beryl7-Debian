@@ -1,0 +1,13 @@
+[Unit]
+Description=GL-MT3600BE Wi-Fi driver loader (MT7990, guarded)
+After=network.target systemd-networkd.service ssh.service mt3600be-webui.service
+Wants=network.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/mt3600be-wifi
+TimeoutStartSec=0
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,19 @@
+# build outputs (published as GitHub Release assets instead; > 100 MB)
+/out/
+*.bin
+*.itb
+*.ubifs
+
+# factory flash dumps: contain this unit's Wi-Fi calibration data and MAC addresses
+/backup/
+
+# your own SSH public key for root login (see README); never commit someone else's
+build/overlay/root/.ssh/authorized_keys
+
+# third-party files kept next to the project, not part of it
+*.docx
+*.ipk
+/99-tethering-irq
+
+__pycache__/
+*.pyc
